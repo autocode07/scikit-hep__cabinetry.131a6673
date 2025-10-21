@@ -258,21 +258,13 @@ def _fit_model_custom(
     return fit_results
 
 
-def _fit_model(
-    model: pyhf.pdf.Model,
-    data: List[float],
-    *,
-    minos: Optional[Union[List[str], Tuple[str, ...]]] = None,
-    minos_cl: Optional[float] = None,
-    init_pars: Optional[List[float]] = None,
-    fix_pars: Optional[List[bool]] = None,
-    par_bounds: Optional[List[Tuple[float, float]]] = None,
-    strategy: Optional[Literal[0, 1, 2]] = None,
-    maxiter: Optional[int] = None,
-    tolerance: Optional[float] = None,
-    custom_fit: bool = False,
-    cl: Optional[float] = None,
-) -> FitResults:
+def _fit_model(model: pyhf.pdf.Model, data: List[float], *, minos: Optional
+    [Union[List[str], Tuple[str, ...]]]=None, minos_cl: Optional[float]=
+    None, init_pars: Optional[List[float]]=None, fix_pars: Optional[List[
+    bool]]=None, par_bounds: Optional[List[Tuple[float, float]]]=None,
+    strategy: Optional[Literal[0, 1, 2]]=None, maxiter: Optional[int]=None,
+    tolerance: Optional[float]=None, custom_fit: bool=False, cl: Optional[
+    float]=None) ->FitResults:
     """Interface for maximum likelihood fits through ``pyhf.infer`` API or ``iminuit``.
 
     Parameters set to be fixed in the model are held constant. The ``init_pars``
@@ -308,9 +300,8 @@ def _fit_model(
     Returns:
         FitResults: object storing relevant fit results
     """
-    if not custom_fit:
-        # use pyhf infer API
-        fit_results = _fit_model_pyhf(
+    if custom_fit:
+        return _fit_model_custom(
             model,
             data,
             minos=minos,
@@ -323,8 +314,7 @@ def _fit_model(
             tolerance=tolerance,
         )
     else:
-        # use iminuit directly
-        fit_results = _fit_model_custom(
+        return _fit_model_pyhf(
             model,
             data,
             minos=minos,
@@ -336,8 +326,6 @@ def _fit_model(
             maxiter=maxiter,
             tolerance=tolerance,
         )
-    log.debug(f"-2 log(L) = {fit_results.best_twice_nll:.6f} at best-fit point")
-    return fit_results
 
 
 def _run_minos(
